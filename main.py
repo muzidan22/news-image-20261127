@@ -1,15 +1,26 @@
-"""Deliver the finished front page as the entry image.
+"""Copy the finished front page to the output folder as the entry image.
 
-The front page is pre-rendered (assets/entry.png, 1024x1024, forty
-verified Friday 27 November 2026 stories). All this program does is
-copy it to the output folder, so repeated runs are byte-identical.
-Only the standard library is used, and nothing goes over the network.
+The front page (assets/entry.png, 1024x1024) is drawn beforehand: thirty
+seven verified stories from Friday 27 November 2026, arranged as a dated
+editorial page with three hero scenes, ten drawn mini stories, a dotted
+world map and a twenty-four-item brief column. The heroes are the US
+blockade-runner strike, the Chinese shares rally and Herman Mashaba
+retaking the Johannesburg mayoralty; the New Zealand coalition count
+moved to the briefs. This program only copies that file to the output
+folder, so two runs produce the exact same bytes. It uses nothing but
+the standard library and makes no network requests.
 """
 
+import hashlib
 import os
 import shutil
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+
+
+def _digest(path):
+    with open(path, "rb") as stream:
+        return hashlib.sha256(stream.read()).hexdigest()
 
 
 def _looks_like_png(path):
@@ -26,12 +37,14 @@ def main():
     os.makedirs(output_dir, exist_ok=True)
     destination = os.path.join(output_dir, "entry.png")
     shutil.copyfile(source, destination)
-    # Guard against a truncated or corrupted copy: the size and the
-    # PNG signature of what landed must match what was read.
+    # Confirm the copy landed intact: same size, same PNG signature and
+    # the same sha256 as the source file.
     if os.path.getsize(destination) != os.path.getsize(source):
         raise SystemExit("the copied entry.png has the wrong size")
     if not _looks_like_png(destination):
         raise SystemExit("the copied entry.png is not a PNG file")
+    if _digest(destination) != _digest(source):
+        raise SystemExit("the copied entry.png does not match the source")
 
 
 if __name__ == "__main__":
