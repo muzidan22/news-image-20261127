@@ -1,16 +1,15 @@
-"""Place the finished front page where the entry image is expected.
+"""Copy the finished front page into the entry output folder.
 
-The page itself (assets/entry.png, 1024x1024) is rendered ahead of time:
-thirty seven checked stories from Friday 27 November 2026, laid out as
-a dated newspaper front page with three big hero stories, ten smaller
-drawn stories, a dotted world map and a column of twenty-four short
-briefs. The lead hero is Zelenskyy's BBC interview, where he says Putin
-"can't be a friend"; the other heroes are the Chinese shares rally and
-Herman Mashaba retaking the Johannesburg mayoralty, while the US strike
-on a blockade runner in the Gulf of Oman sits among the smaller stories.
-Running this program only copies that one file into the output folder,
-so every run gives the same bytes. It needs nothing beyond the standard
-library and it never touches the network.
+The image itself (assets/entry.png, 1024x1024) was drawn beforehand: a
+dated newspaper front page carrying thirty seven checked stories from
+Friday 27 November 2026 — three large hero stories, ten smaller drawn
+stories, a dotted world map and twenty four short briefs. The lead hero
+is the US strike on a blockade runner in the Gulf of Oman; the other
+heroes are Germany's €556bn budget and Herman Mashaba retaking the
+Johannesburg mayoralty, while the Chinese shares rally sits among the
+smaller stories. Running this program only copies that single file, so
+two runs always produce the same bytes. It uses only the standard
+library and never touches the network.
 """
 
 import hashlib
@@ -38,12 +37,14 @@ def main():
     source = os.path.join(here, "assets", "entry.png")
     if not _is_png(source):
         raise SystemExit("assets/entry.png is not a PNG file")
+    if os.path.getsize(source) > 1024 * 1024:
+        raise SystemExit("assets/entry.png is larger than 1 MiB")
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     target = os.path.join(out_dir, "entry.png")
     shutil.copyfile(source, target)
-    # Make sure the copy is whole: matching size, a valid PNG header and
-    # the same sha256 fingerprint as the file it came from.
+    # Confirm the copy is whole: same size, a valid PNG header, and the
+    # same sha256 fingerprint as the file it was copied from.
     if os.path.getsize(target) != os.path.getsize(source):
         raise SystemExit("the copied entry.png has the wrong size")
     if not _is_png(target):
